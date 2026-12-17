@@ -47,8 +47,8 @@ input{background:#10141c;border:1px solid #40516a;color:white}button{border:0;ba
 SETUP_HTML = """
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assistant setup required</title><style>body{font-family:Arial;background:#10141c;color:#eef4ff;max-width:720px;margin:60px auto;padding:20px}h1{color:#50b7ff}code{color:#9cffb0}</style></head>
-<body><h1>One-time cloud setup required</h1><p>The deployment is running, but its administrator must configure these environment variables in the hosting dashboard:</p>
-<ul><li><code>SECRET_KEY</code> — a long random secret</li><li><code>APP_PASSWORD</code> — your private login password</li><li><code>OLLAMA_BASE_URL</code> — your secure Ollama endpoint URL</li><li><code>APP_PASSWORD</code> — your private login password</li></ul>
+<body><h1>One-time assistant setup required</h1><p>The administrator must configure the app and its private Ollama connection in the hosting dashboard:</p>
+<ul><li><code>SECRET_KEY</code> — a long random secret</li><li><code>APP_PASSWORD</code> — your private login password</li><li><code>OLLAMA_BASE_URL</code> — your secure Ollama endpoint URL</li></ul>
 <p>Keep these values private. Never put them in GitHub or browser code.</p></body></html>
 """
 
