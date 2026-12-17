@@ -1,133 +1,80 @@
-# Personal AI Assistant using Ollama
+# Personal AI Assistant — Cloud Edition
 
-A locally hosted AI assistant built with **Python, Flask, and Ollama**. This project provides a simple web-based chat interface that connects to a locally running Large Language Model (LLM).
+A private web-based AI assistant built with Python, Flask, and Ollama Cloud. The Flask application runs on Render; model inference runs on Ollama's hosted cloud API. Your laptop does not need to stay powered on.
 
-## 🚀 Project Overview
-
-The goal of this project is to build and deploy a personal AI assistant using open-source AI models.
-
-The application uses Flask as the backend and Ollama to run the AI model locally.
-
-## 🛠️ Technologies Used
-
-- **Python** – Backend programming
-- **Flask** – Web application framework
-- **Ollama** – Local LLM execution
-- **Qwen3 8B** – AI language model
-- **HTML, CSS, JavaScript** – Frontend
-- **Kali Linux** – Development environment
-- **VMware** – Virtualization
-
-## 🏗️ Architecture
+## Architecture
 
 ```text
-                 User
-                   |
-                   v
-             Web Interface
-              HTML/CSS/JS
-                   |
-                   v
-              Flask Server
-              Port 5000
-                   |
-                   v
-              Ollama API
-             Port 11434
-                   |
-                   v
-                Qwen3 8B
-                   |
-                   v
-              AI Response
+Browser
+  |
+  | HTTPS
+  v
+Render (Flask + Gunicorn)
+  |
+  | HTTPS + server-side API key
+  v
+Ollama Cloud API
+  |
+  v
+Configured cloud model
 ```
 
-## 💻 Installation and Setup
+## Deploy on Render
 
-### 1. Clone the repository
+1. Create a Render Web Service and connect this GitHub repository.
+2. Build command: `pip install -r requirements.txt`
+3. Start command: `gunicorn app:app`
+4. Health check path: `/health`
+5. Add the environment variables listed below. The included `render.yaml` can prefill most settings when using a Blueprint.
+
+## Required environment variables
+
+| Variable | Value |
+|---|---|
+| `SECRET_KEY` | Long random secret; Render can generate this |
+| `APP_PASSWORD` | Your own strong login password |
+| `OLLAMA_BASE_URL` | `https://ollama.com` |
+| `OLLAMA_API_KEY` | API key from https://ollama.com/settings/keys |
+| `OLLAMA_MODEL` | `gemma4:31b` (change to a model enabled for your Ollama account) |
+| `OLLAMA_TIMEOUT` | `180` |
+
+**Never commit API keys or passwords to GitHub.** Add them only in Render's Environment settings. Do not put the Ollama API key in frontend JavaScript.
+
+## Local development
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd my-ai-assistant
-```
-
-### 2. Create a Python virtual environment
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
+cp .env.example .env
+``
 
-### 4. Start Ollama
-
-```bash
-sudo systemctl start ollama
-```
-
-### 5. Download the AI model
+Set the values from `.env` in your shell or use a local environment loader. Then run:
 
 ```bash
-ollama pull qwen3:8b
-```
-
-### 6. Run the application
-
-```bash
+export SECRET_KEY="local-development-secret-change-me"
+export APP_PASSWORD="set-a-private-password"
+export OLLAMA_BASE_URL="https://ollama.com"
+export OLLAMA_API_KEY="your-key"
+export OLLAMA_MODEL="gemma4:31b"
 python app.py
-```
+``
 
-### 7. Open the application
+Open http://127.0.0.1:5000.
 
-Visit:
+## Security notes
 
-http://127.0.0.1:5000
+- Login is required before using the chat endpoint.
+- Session cookies are HTTP-only, secure, and SameSite=Lax.
+- CSRF tokens protect login, logout, and chat POST requests.
+- User text is rendered with DOM text nodes, not HTML injection.
+- The API key stays on the server and is never sent to the browser.
+- Keep the Render service and dependencies updated. Consider adding rate limiting and stronger identity-based authentication before wider public use.
+- Do not submit secrets or sensitive personal data to an AI model.
 
-## 📁 Project Structure
+## Troubleshooting
 
-```text
-my-ai-assistant/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-│
-└── venv/
-```
-
-## ✨ Current Features
-
-- Web-based chat interface
-- Local AI model integration
-- Flask backend
-- Ollama API communication
-- Custom AI assistant system prompt
-
-## 🔮 Future Improvements
-
-- Conversation history and memory
-- User authentication
-- RAG-based document understanding
-- AI-powered cybersecurity learning assistant
-- Secure API integration
-- Cloud deployment
-- Responsive user interface
-
-## 🔐 Security Considerations
-
-- Never expose API keys or passwords in public repositories.
-- Use environment variables for secrets.
-- Implement authentication before allowing public access.
-- Add request limits and input validation.
-- Do not expose the Ollama API directly to the public internet.
-
-## ☁️ Deployment
-
-The web application can be deployed using a cloud hosting platform such as Render.
-
+- A setup page means `SECRET_KEY` or `APP_PASSWORD` is missing.
+- An Ollama configuration message means `OLLAMA_API_KEY` is missing.
+- A provider error can mean the API key is invalid, the selected model is unavailable to the account, or the provider is temporarily unavailable.
+- Render free services may sleep when idle and take time to wake up.
